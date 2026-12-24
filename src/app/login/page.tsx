@@ -122,7 +122,7 @@ const Login = () => {
 
         {/* Footer */}
         <p className="text-center text-xs text-muted-foreground mt-6">
-          End-to-end encrypted · No account needed to receive files
+          Expiring links · No account needed to receive files
         </p>
       </div>
     </div>

@@ -1,7 +1,5 @@
-import { db } from "@/db/drizzle";
-import { file } from "@/db/schema";
 import { auth } from "@/lib/auth";
-import { eq } from "drizzle-orm";
+import { findSharedFile } from "@/lib/files";
 import { headers } from "next/headers";
 import { redirect } from "next/navigation";
 import Link from "next/link";
@@ -50,12 +48,7 @@ function StatusPage({
 
 const DownloadPage = async ({ params }: Props) => {
   const id = decodeURIComponent((await params).id);
-  // 9e89d0fb-1767-460b-920d-94ff51c5e451
-  const record = await db
-    .select()
-    .from(file)
-    .where(eq(file.link, id))
-    .then((r) => r[0]);
+  const record = await findSharedFile(id);
 
   if (!record) {
     return (
@@ -209,7 +202,7 @@ const DownloadPage = async ({ params }: Props) => {
 
         {/* Download button */}
         <a
-          href={`/api/download/${id}`}
+          href={`/api/download/${record.id}`}
           className="w-full h-12 rounded-xl bg-primary text-primary-foreground font-semibold text-sm flex items-center justify-center gap-2.5 hover:opacity-90 transition-opacity shadow-lg shadow-primary/25"
         >
           <svg width="16" height="16" viewBox="0 0 16 16" fill="none">
@@ -237,7 +230,7 @@ const DownloadPage = async ({ params }: Props) => {
           <Link href="/" className="font-semibold text-foreground hover:text-primary transition-colors">
             vaultr
           </Link>{" "}
-          · End-to-end encrypted file sharing
+          · Simple file sharing
         </p>
       </div>
     </div>

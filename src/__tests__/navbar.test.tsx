@@ -5,7 +5,7 @@ import { Navbar } from "@/components/Navbar";
 import "@testing-library/jest-dom";
 
 vi.mock("next/image", () => ({
-  default: (props: any) => {
+  default: (props: React.ComponentProps<"img">) => {
     return <img {...props} />;
   },
 }));

@@ -6,32 +6,31 @@ services:
     ports:
       - "3000:3000"  # 👈 changed to 3001 since grafana uses 3000
 
-  minio:
-    image: minio/minio
+  # Local stand-in for Azure Blob Storage, for use with `bun dev`
+  azurite:
+    image: mcr.microsoft.com/azure-storage/azurite
     ports:
-      - "9000:9000"
-      - "9001:9001"
-    env_file:
-      - .env.local
+      - "127.0.0.1:10000:10000"
     volumes:
-      - minio_data:/data
-    command: server /data --console-address ":9001"
+      - azurite_data:/data
+    command: azurite-blob --blobHost 0.0.0.0 --location /data --skipApiVersionCheck
+
   promethus:
     image: prom/prometheus
     volumes:
       - "./prometheus.yml:/etc/prometheus/prometheus.yml"
     ports:
-      - "9090:9090"
+      - "127.0.0.1:9090:9090"
   grafana:
       image: grafana/grafana
       container_name: grafana
       ports:
-        - 3001:3000
+        - "127.0.0.1:3001:3000"
       restart: unless-stopped
       environment:
         - GF_SECURITY_ADMIN_USER=admin
-        - GF_SECURITY_ADMIN_PASSWORD=admin
+        - GF_SECURITY_ADMIN_PASSWORD=${GF_SECURITY_ADMIN_PASSWORD:?set it in .env}
       volumes:
         - ./grafana:/etc/grafana/provisioning/datasources
 volumes:
-  minio_data:
+  azurite_data:

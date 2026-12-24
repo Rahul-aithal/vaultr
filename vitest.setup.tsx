@@ -4,7 +4,7 @@ import React from "react";
 
 // Mock next/image
 vi.mock("next/image", () => ({
-  default: (props: any) => {
+  default: (props: React.ComponentProps<"img">) => {
     return React.createElement("img", props);
   },
 }));
@@ -25,4 +25,4 @@ class ResizeObserver {
   disconnect() {}
 }
 
-(global as any).ResizeObserver = ResizeObserver;
+globalThis.ResizeObserver = ResizeObserver;

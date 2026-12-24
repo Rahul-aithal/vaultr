@@ -75,8 +75,9 @@ export const verification = pgTable(
 
 export const file = pgTable("file", {
   id: uuid('id').primaryKey().notNull().$defaultFn(() => uuidv4()),
-  // oringalName:text("original_name").notNull(),
-  name: text("name").notNull().unique(),
+  // What the user typed. Shown to people and used for downloads; not unique.
+  name: text("name").notNull(),
+  // Our generated name for the stored blob
   link: text("link").notNull().unique(),
   downloads:integer("downloads").default(0),
   enabled:boolean("enabled").default(true),

@@ -19,7 +19,7 @@ const geistMono = Geist_Mono({
 
 export const metadata: Metadata = {
   title: "Vaultr",
-  description: "Send, receive, and store files securely — end-to-end encrypted, expiring links, and no account required for recipients.",
+  description: "Send, receive, and store files securely — with download limits, expiring links, and no account required for recipients.",
   icons: {
     icon: "/favicon.ico",
   },

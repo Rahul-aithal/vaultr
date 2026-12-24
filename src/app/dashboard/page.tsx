@@ -43,7 +43,8 @@ const Dashboard = async () => {
       downloads: fileTable.downloads,
       maxDownloads: fileTable.maxDownloads,
       enabled: fileTable.enabled,
-      allowUnkonwn:fileTable.allowUnkonwn
+      allowUnkonwn: fileTable.allowUnkonwn,
+      expiresAt: fileTable.expiresAt,
     })
     .from(fileTable)
     .where(eq(fileTable.createdBy, session.user.id));

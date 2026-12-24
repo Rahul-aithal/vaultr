@@ -7,7 +7,7 @@ Vaultr is a secure, modern file-sharing and storage platform designed for simpli
 - **Secure File Sharing**: Upload files with customizable expiration times and maximum download counts.
 - **Unified Dashboard**: Manage your shared links and track download statistics in real-time.
 - **Seamless Authentication**: Fast and secure login powered by Better Auth and GitHub OAuth.
-- **S3-Compatible Storage**: Flexible file handling using MinIO for scalable storage solutions.
+- **Direct-to-Cloud Storage**: Files go straight between the browser and Azure Blob Storage using short-lived signed links.
 - **System Observability**: Built-in monitoring with Prometheus and Grafana to track performance and usage.
 
 ## 🛠️ Tech Stack
@@ -22,7 +22,7 @@ Vaultr is a secure, modern file-sharing and storage platform designed for simpli
 - **[Drizzle ORM](https://orm.drizzle.team/)**: Type-safe TypeScript ORM for interacting with PostgreSQL.
 - **[PostgreSQL](https://www.postgresql.org/)**: Robust relational database for managing metadata and users.
 - **[Better Auth](https://www.better-auth.com/)**: Comprehensive authentication for modern web apps.
-- **[MinIO](https://min.io/)**: High-performance, S3-compatible object storage.
+- **[Azure Blob Storage](https://azure.microsoft.com/products/storage/blobs)**: Private object storage for uploaded files.
 
 ### Infrastructure & DevOps
 - **[Bun](https://bun.sh/)**: Extremely fast JavaScript runtime and package manager.

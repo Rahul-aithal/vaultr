@@ -11,6 +11,7 @@ import {
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Switch } from "@/components/ui/switch";
+import { toLocalInputValue } from "@/lib/utils";
 import { useState, useTransition } from "react";
 import { toast } from "sonner";
 import { updateFile, type EditFileInput } from "./actions";
@@ -40,18 +41,22 @@ export function EditFileDialog({ file, open, onOpenChange }: EditFileDialogProps
   const [allowUnkonwn, setAllowUnkonwn] = useState(file.allowUnkonwn ?? true);
   const [expiresAt, setExpiresAt] = useState(
     file.expiresAt
-      ? new Date(file.expiresAt).toISOString().slice(0, 16)
+      ? toLocalInputValue(new Date(file.expiresAt))
       : ""
   );
 
   const handleSave = () => {
+    if (!name.trim() || !expiresAt || !(maxDownloads >= 1)) {
+      toast.error("Enter a name, an expiry date and at least 1 download");
+      return;
+    }
     startTransition(async () => {
       try {
         const data: EditFileInput = {
           link: file.link,
           name,
           maxDownloads,
-          expiresAt,
+          expiresAt: new Date(expiresAt).toISOString(),
           enabled,
           allowUnkonwn,
         };

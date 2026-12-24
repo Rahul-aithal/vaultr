@@ -4,9 +4,11 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Switch } from "@/components/ui/switch";
+import { MAX_UPLOAD_BYTES, MAX_UPLOAD_MB } from "@/lib/upload-limits";
 import Link from "next/link";
 import { useEffect, useRef, useState } from "react";
-import { uploadFile } from "./actions";
+import { toast } from "sonner";
+import { completeUpload, startUpload } from "./actions";
 
 export default function UploadPage() {
   const [enabled, setEnabled] = useState(true);
@@ -19,12 +21,48 @@ export default function UploadPage() {
 
   const handleSubmit = async (e: React.FormEvent<HTMLFormElement>) => {
     e.preventDefault();
+    if (!selectedFile) {
+      toast.error("Choose a file first");
+      return;
+    }
+    if (selectedFile.size > MAX_UPLOAD_BYTES) {
+      toast.error(`File is larger than ${MAX_UPLOAD_MB} MB`);
+      return;
+    }
     setLoading(true);
     const formData = new FormData(e.currentTarget);
-    formData.set("enabled", String(enabled));
-    formData.set("allowUnknown", String(allowUnknown));
-    await uploadFile(formData);
-    setLoading(false);
+    try {
+      const started = await startUpload(selectedFile.size);
+      if ("error" in started) {
+        toast.error(started.error);
+        return;
+      }
+
+      const response = await fetch(started.uploadUrl, {
+        method: "PUT",
+        headers: {
+          "x-ms-blob-type": "BlockBlob",
+          "Content-Type": selectedFile.type || "application/octet-stream",
+        },
+        body: selectedFile,
+      });
+      if (!response.ok) throw new Error(`Storage returned ${response.status}`);
+
+      // Redirects to the success page unless something went wrong
+      const result = await completeUpload({
+        link: started.link,
+        name: displayName,
+        enabled,
+        allowUnknown,
+        maxDownloads: Number(formData.get("maxDownloads")),
+        expiresAt: new Date(formData.get("expiresAt") as string).toISOString(),
+      });
+      if (result?.error) toast.error(result.error);
+    } catch {
+      toast.error("Upload failed. Please try again.");
+    } finally {
+      setLoading(false);
+    }
   };
 
   useEffect(()=>{
@@ -137,7 +175,7 @@ export default function UploadPage() {
                   <p className="text-sm font-medium text-foreground">
                     Drop your file here or <span className="text-primary">browse</span>
                   </p>
-                  <p className="text-xs text-muted-foreground mt-1">All file types supported · Up to 5GB</p>
+                  <p className="text-xs text-muted-foreground mt-1">All file types supported · Up to {MAX_UPLOAD_MB} MB</p>
                 </div>
               </>
             )}

@@ -18,6 +18,7 @@
     "test:coverage": "vitest run --coverage"
   },
   "dependencies": {
+    "@azure/storage-blob": "^12.34.0",
     "@neondatabase/serverless": "^1.1.0",
     "@phosphor-icons/react": "^2.1.10",
     "@tanstack/react-table": "^8.21.3",
@@ -27,7 +28,6 @@
     "dotenv": "^17.3.1",
     "drizzle-orm": "^0.45.1",
     "lucide-react": "^0.577.0",
-    "minio": "^8.0.7",
     "next": "16.2.0",
     "next-themes": "^0.4.6",
     "pg": "^8.20.0",

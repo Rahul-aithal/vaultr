@@ -3,10 +3,13 @@ import { describe, it, expect, vi, beforeEach } from "vitest";
 import userEvent from "@testing-library/user-event";
 import UploadPage from "@/app/dashboard/upload/page";
 
-const mockUploadFile = vi.fn();
+const mockStartUpload = vi.fn();
+const mockCompleteUpload = vi.fn();
+const mockFetch = vi.fn();
 
 vi.mock("@/app/dashboard/upload/actions", () => ({
-  uploadFile: (...args: unknown[]) => mockUploadFile(...args),
+  startUpload: (...args: unknown[]) => mockStartUpload(...args),
+  completeUpload: (...args: unknown[]) => mockCompleteUpload(...args),
 }));
 
 vi.mock("next/link", () => ({
@@ -17,8 +20,10 @@ vi.mock("next/link", () => ({
 
 describe("UploadPage", () => {
   beforeEach(() => {
-    mockUploadFile.mockReset();
-    mockUploadFile.mockResolvedValue(undefined);
+    mockStartUpload.mockReset().mockResolvedValue({ link: "a-link", uploadUrl: "https://storage.test/a" });
+    mockCompleteUpload.mockReset().mockResolvedValue(undefined);
+    mockFetch.mockReset().mockResolvedValue({ ok: true });
+    vi.stubGlobal("fetch", mockFetch);
   });
 
   it("renders the upload dropzone", () => {
@@ -52,7 +57,7 @@ describe("UploadPage", () => {
   });
 
   it("shows loading state while uploading", async () => {
-    mockUploadFile.mockImplementation(() => new Promise(() => {}));
+    mockStartUpload.mockImplementation(() => new Promise(() => {}));
     render(<UploadPage />);
 
     const nameInput = screen.getByPlaceholderText(/project brief/i);
@@ -74,7 +79,7 @@ describe("UploadPage", () => {
     });
   });
 
-  it("calls uploadFile with correct formData values", async () => {
+  it("sends the file to storage, then saves its settings", async () => {
     render(<UploadPage />);
 
     const nameInput = screen.getByPlaceholderText(/project brief/i);
@@ -89,12 +94,33 @@ describe("UploadPage", () => {
     fireEvent.submit(screen.getByRole("button", { name: /upload file/i }).closest("form")!);
 
     await waitFor(() => {
-      expect(mockUploadFile).toHaveBeenCalledTimes(1);
-      const formData: FormData = mockUploadFile.mock.calls[0][0];
-      // expect(formData.get("name")).toBe("report.pdf");
-      expect(formData.get("enabled")).toBe("true");
-      expect(formData.get("allowUnknown")).toBe("true");
+      expect(mockCompleteUpload).toHaveBeenCalledTimes(1);
     });
+    expect(mockFetch).toHaveBeenCalledWith(
+      "https://storage.test/a",
+      expect.objectContaining({ method: "PUT", body: file }),
+    );
+    expect(mockCompleteUpload.mock.calls[0][0]).toMatchObject({
+      link: "a-link",
+      enabled: true,
+      allowUnknown: true,
+      maxDownloads: 10,
+      expiresAt: new Date("2025-12-31T23:59").toISOString(),
+    });
+  });
+
+  it("does not save a record when storage rejects the file", async () => {
+    mockFetch.mockResolvedValue({ ok: false, status: 403 });
+    render(<UploadPage />);
+    const expiresInput = document.querySelector('input[type="datetime-local"]') as HTMLInputElement;
+    const fileInput = document.querySelector('input[type="file"]') as HTMLInputElement;
+    await userEvent.upload(fileInput, new File(["hello"], "report.pdf"));
+    fireEvent.change(expiresInput, { target: { value: "2025-12-31T23:59" } });
+    fireEvent.submit(screen.getByRole("button", { name: /upload file/i }).closest("form")!);
+
+    await waitFor(() => expect(mockFetch).toHaveBeenCalled());
+    await waitFor(() => expect(screen.getByRole("button", { name: /upload file/i })).toBeEnabled());
+    expect(mockCompleteUpload).not.toHaveBeenCalled();
   });
 
   it("back link points to /dashboard", () => {

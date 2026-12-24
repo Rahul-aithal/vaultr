@@ -51,7 +51,7 @@ export const columns: ColumnDef<FileC>[] = [
     header: "Link",
     cell: ({ row }) => (
       <a
-        href={`/download/${row.getValue("link")}`}
+        href={`/download/${encodeURIComponent(row.getValue<string>("link"))}`}
         target="_blank"
         rel="noopener noreferrer"
         className="text-xs text-primary underline underline-offset-2 hover:opacity-80 transition-opacity font-mono truncate max-w-[180px] block"

@@ -3,14 +3,13 @@ import { headers } from "next/headers";
 import { NextRequest, NextResponse } from "next/server";
 
 const publicRoutes = ["/login"];
-const protectedRoutes = ["/dashboard","/upload"];
 export async function proxy(request: NextRequest) {
     const session = await auth.api.getSession({
         headers: await headers()
     })
   const path = request.nextUrl.pathname;
   const isPublic = publicRoutes.includes(path);
-  const isProtected = protectedRoutes.includes(path);
+  const isProtected = path === "/dashboard" || path.startsWith("/dashboard/");
 
     if(isProtected&&!session) {
         return NextResponse.redirect(new URL("/login", request.url));
@@ -23,5 +22,5 @@ export async function proxy(request: NextRequest) {
 }
 
 export const config = {
-  matcher: ["/dashboard","/login","/upload"], // Specify the routes the middleware applies to
+  matcher: ["/dashboard/:path*","/login"], // Specify the routes the middleware applies to
 };

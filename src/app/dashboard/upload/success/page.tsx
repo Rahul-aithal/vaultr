@@ -118,7 +118,7 @@ export default async function SuccessPage({ searchParams }: Props) {
 
         {/* What's next */}
         <div className="w-full rounded-xl border border-border bg-card p-4 text-left flex flex-col gap-3">
-          <p className="text-xs font-medium text-muted-foreground uppercase tracking-wide">What's next</p>
+          <p className="text-xs font-medium text-muted-foreground uppercase tracking-wide">What&apos;s next</p>
           <div className="flex flex-col gap-2.5">
             {[
               { icon: "📋", text: "Copy the link above and share it via email, Slack, or anywhere." },

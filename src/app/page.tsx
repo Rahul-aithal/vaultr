@@ -35,7 +35,7 @@ export default async function Home() {
         </h1>
 
         <p className="text-lg text-muted-foreground max-w-lg leading-relaxed mb-10">
-          Send, receive, and store files securely — end-to-end encrypted,
+          Send, receive, and store files securely — with download limits,
           expiring links, and no account required for recipients.
         </p>
 
@@ -161,7 +161,7 @@ export default async function Home() {
       <section id="features" className="relative z-10 px-6 py-24 max-w-5xl mx-auto">
         <div className="text-center mb-12">
           <p className="text-xs font-medium text-primary uppercase tracking-widest mb-2">Features</p>
-          <h2 className="text-3xl font-bold tracking-tight text-foreground">Everything you need, nothing you don't</h2>
+          <h2 className="text-3xl font-bold tracking-tight text-foreground">Everything you need, nothing you don&apos;t</h2>
           <p className="text-muted-foreground text-sm mt-3 max-w-md mx-auto">
             Built for people who value simplicity, security, and speed.
           </p>
